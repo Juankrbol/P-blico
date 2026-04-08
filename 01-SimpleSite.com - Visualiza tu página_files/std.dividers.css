@@ -1,0 +1,203 @@
+﻿/* standard dividers */
+.divider {
+	background-repeat: no-repeat;
+	background-position: left top;
+}
+.sectionsList .section-divider {
+    margin: 3px -15px;
+	background-repeat: no-repeat;
+	background-position: center center;    
+    width:595px;
+}
+.dogcat_darkbrownDivider {
+    height: 33px;
+    background-image: url(/userpages/images/common/dogcat_darkbrown_divider.png);
+}
+.dogcat_groenDivider {
+    height: 24px;
+    background-image: url(/userpages/images/common/dogcat_green_divider.png);
+}
+.sunDivider {
+    height: 45px;
+    background-image: url(/userpages/images/common/sun_divider.png);
+}
+.soccerDivider {
+    height: 16px;
+    background-image: url(/userpages/images/common/soccer_divider.png);
+}
+.businessDivider {
+	height: 35px;
+	background-image: url(/userpages/images/common/business_divider.gif);
+}
+.horseDivider {
+	height: 35px;
+	background-image: url(/userpages/images/common/horse_divider.gif);
+}
+.princessDivider {
+	height: 35px;
+	background-image: url(/userpages/images/common/princess_divider.png);
+}
+.vikingDivider {
+	height: 40px;
+	background-image: url(/userpages/images/common/viking_divider.png);
+}
+.xmascookieDivider {
+	height: 45px;
+	background-image: url(/userpages/images/common/xmascookie_divider.png);
+}
+.hundDivider {}
+.katDivider {}
+.solStdForsideDivider {
+	height: 45px;
+	background-image: url(/userpages/images/dk/standard/sun/divider.gif);
+}
+.fodboldStdSide {}
+/* userskin dividers */
+.ornament_skille_aDivider {
+	height: 17px;
+	background-image: url(/images/userskin/dividers/ornament_skille_a.png);
+}
+.ornament_skille_bDivider {
+	height: 25px;
+	background-image: url(/images/userskin/dividers/ornament_skille_b.png);
+}
+.ornament_skille_cDivider {
+	height: 40px;
+	background-image: url(/images/userskin/dividers/ornament_skille_c.png);
+}
+.ornamentDivider {
+	height: 25px;
+	background-image: url(/images/userskin/dividers/ornament.png);
+}
+.rosesDivider {
+	height: 30px;
+	background-image: url(/images/userskin/dividers/roses.png);
+}
+.nonfig_c_skilleDivider {
+	height: 20px;
+	background-image: url(/images/userskin/dividers/nonfig_c_skille.png);
+}
+.nonfig_a_skilleDivider {
+	height: 20px;
+	background-image: url(/images/userskin/dividers/nonfig_a_skille.png);
+}
+.nonfig_b_skilleDivider {
+	height: 12px;
+	background-image: url(/images/userskin/dividers/nonfig_b_skille.png);
+}
+.line1Divider {
+	height: 6px;
+	background-image: url(/images/userskin/dividers/line1.png);
+}
+.line2Divider {
+	height: 4px;
+	background-image: url(/images/userskin/dividers/line2.png);
+}
+.line3Divider {
+	height: 2px;
+	background-image: url(/images/userskin/dividers/line3.png);
+}
+.footprintsDivider {
+	height: 18px;
+	background-image: url(/images/userskin/dividers/footprints.png);
+}
+.muskulin_a_skilleDivider {
+	height: 41px;
+	background-image: url(/images/userskin/dividers/muskulin_a_skille.png);
+}
+.simpel_skille_aDivider {
+	height: 5px;
+	background-image: url(/images/userskin/dividers/simpel_skille_a.png);
+}
+.simpel_skille_bDivider {
+	height: 4px;
+	background-image: url(/images/userskin/dividers/simpel_skille_b.png);
+}
+.simpel_skille_cDivider {
+	height: 5px;
+	background-image: url(/images/userskin/dividers/simpel_skille_c.png);
+}
+.simpel_C_skilleDivider {
+	height: 40px;
+	background-image: url(/images/userskin/dividers/simpel_C_skille.png);
+}
+.Striber_skilleDivider {
+	height: 50px;
+	background-image: url(/images/userskin/dividers/Striber_skille.png);
+}
+.foraar_skilleDivider {
+	height: 50px;
+	background-image: url(/images/userskin/dividers/foraar_skille.png);
+}
+.sommer_skilleDivider {
+	height: 50px;
+	background-image: url(/images/userskin/dividers/sommer_skille.png);
+}
+.efteraar_skilleDivider {
+	height: 20px;
+	background-image: url(/images/userskin/dividers/efteraar_skille.png);
+}
+.vinter_skilleDivider {
+	height: 20px;
+	background-image: url(/images/userskin/dividers/vinter_skille.png);
+}
+.feminin_b_skilleDivider {
+	height: 50px;
+	background-image: url(/images/userskin/dividers/feminin_b_skille.png);
+}
+.bryllup_farve_skilleDivider {
+	height: 50px;
+	background-image: url(/images/userskin/dividers/bryllup_farve_skille.png);
+}
+.kidsDivider {
+	height: 20px;
+	background-image: url(/images/userskin/dividers/kids.png);
+}
+.katte_skilleDivider {
+	height: 51px;
+	background-image: url(/images/userskin/dividers/katte_skille.png);
+}
+.heste_skilleDivider {
+	height: 50px;
+	background-image: url(/images/userskin/dividers/heste_skille.png);
+}
+.hund_farve_skilleDivider {
+	height: 51px;
+	background-image: url(/images/userskin/dividers/hund_farve_skille.png);
+}
+.hund_skille_aDivider {
+	height: 35px;
+	background-image: url(/images/userskin/dividers/hund_skille_a.png);
+}
+.hund_skille_bDivider {
+	height: 50px;
+	background-image: url(/images/userskin/dividers/hund_skille_b.png);
+}
+.dashDivider {
+	height: 5px;
+	background-image: url(/images/userskin/dividers/dash.png);
+}
+.dash1Divider {
+	height: 18px;
+	background-image: url(/images/userskin/dividers/dash1.png);
+}
+.chainDivider {
+	height: 18px;
+	background-image: url(/images/userskin/dividers/chain.png);
+}
+.ping1Divider {
+	height: 8px;
+	background-image: url(/images/userskin/dividers/ping1.png);
+}
+.halloween1Divider {
+	height: 50px;
+	background-image: url(/images/userskin/dividers/halloween1.png);
+}
+.halloween2Divider {
+	height: 50px;
+	background-image: url(/images/userskin/dividers/halloween2.png);
+}
+.transparent1Divider {
+	height: 17px;
+	background-image: url(/images/userskin/dividers/transparent1.png);
+}

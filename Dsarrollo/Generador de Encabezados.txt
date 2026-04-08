@@ -1,0 +1,376 @@
+// Generador de Encabezados
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Encabezados ARB</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap');
+        body { font-family: 'Roboto', sans-serif; }
+        canvas { box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3); }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center py-10">
+
+    <div class="w-full max-w-6xl px-4">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">Generador de Encabezados Google Forms</h1>
+            <p class="text-gray-600 mt-2">Crea banners profesionales de 1600x400 px para ARB Consultoría</p>
+        </div>
+
+        <!-- Main Workspace -->
+        <div class="bg-white rounded-xl shadow-xl overflow-hidden p-6">
+            
+            <!-- Canvas Container -->
+            <div class="flex justify-center mb-6 overflow-x-auto">
+                <div class="relative">
+                    <canvas id="bannerCanvas" width="1600" height="400" class="max-w-full h-auto rounded-md border border-gray-300"></canvas>
+                    <div id="loading" class="absolute inset-0 flex items-center justify-center bg-gray-100 bg-opacity-80 hidden">
+                        <i class="fas fa-spinner fa-spin text-3xl text-blue-600"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 bg-gray-50 p-6 rounded-lg border border-gray-200">
+                
+                <!-- Background Controls -->
+                <div class="space-y-4">
+                    <h3 class="font-bold text-gray-700 border-b pb-2"><i class="fas fa-image mr-2"></i>Fondo</h3>
+                    <div class="flex flex-col gap-2">
+                        <button onclick="setMode('servers')" class="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded transition text-sm">
+                            <i class="fas fa-server mr-2"></i>Generar: Sala Servidores
+                        </button>
+                        <button onclick="setMode('network')" class="bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-4 rounded transition text-sm">
+                            <i class="fas fa-project-diagram mr-2"></i>Generar: Red Neuronal
+                        </button>
+                        <div class="relative mt-2">
+                            <input type="file" id="bgUpload" accept="image/*" class="hidden" onchange="handleBgUpload(this)">
+                            <label for="bgUpload" class="block w-full text-center bg-white border border-gray-300 text-gray-700 py-2 px-4 rounded cursor-pointer hover:bg-gray-50 transition text-sm">
+                                <i class="fas fa-upload mr-2"></i>Subir Fondo Propio
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Logo Controls -->
+                <div class="space-y-4">
+                    <h3 class="font-bold text-gray-700 border-b pb-2"><i class="fas fa-star mr-2"></i>Tu Logo</h3>
+                    <div class="relative">
+                        <input type="file" id="logoUpload" accept="image/*" class="hidden" onchange="handleLogoUpload(this)">
+                        <label for="logoUpload" class="block w-full text-center bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded cursor-pointer transition text-sm shadow-sm">
+                            <i class="fas fa-upload mr-2"></i>Subir Logo ARB
+                        </label>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <label class="block text-xs font-semibold text-gray-500 mb-1">TAMAÑO DEL LOGO</label>
+                        <input type="range" id="scaleSlider" min="0.1" max="2.0" step="0.05" value="0.8" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600" oninput="draw()">
+                    </div>
+                    <p class="text-xs text-gray-500 italic text-center mt-2">
+                        <i class="fas fa-arrows-alt mr-1"></i> Arrastra el logo en la imagen para moverlo
+                    </p>
+                </div>
+
+                <!-- Action Controls -->
+                <div class="flex flex-col justify-between space-y-4">
+                    <div>
+                         <h3 class="font-bold text-gray-700 border-b pb-2 mb-4"><i class="fas fa-save mr-2"></i>Finalizar</h3>
+                         <p class="text-sm text-gray-600 mb-4">
+                             Una vez descargada, ve a Google Forms > Personalizar Tema > Encabezado > Subir imagen.
+                         </p>
+                    </div>
+                    <button onclick="downloadBanner()" class="w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-4 rounded shadow-lg transition transform hover:-translate-y-0.5">
+                        <i class="fas fa-download mr-2"></i>Descargar Encabezado
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-8 text-gray-400 text-sm">
+            Herramienta creada para ARB Consultoría
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('bannerCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // State
+        let bgMode = 'servers'; // 'servers', 'network', 'image'
+        let bgImage = null;
+        let logoImage = null;
+        
+        let logoX = canvas.width / 2;
+        let logoY = canvas.height / 2;
+        let logoScale = 0.8;
+        
+        // Dragging state
+        let isDragging = false;
+        let startX, startY;
+
+        // Init
+        window.onload = function() {
+            draw();
+        };
+
+        // --- Drawing Logic ---
+
+        function draw() {
+            // 1. Clear
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 2. Draw Background
+            if (bgMode === 'image' && bgImage) {
+                drawUploadedBackground();
+            } else if (bgMode === 'servers') {
+                drawServerBackground();
+            } else if (bgMode === 'network') {
+                drawNetworkBackground();
+            }
+
+            // 3. Draw Logo
+            if (logoImage) {
+                const scale = parseFloat(document.getElementById('scaleSlider').value);
+                const w = logoImage.width * scale;
+                const h = logoImage.height * scale;
+                
+                // Save context to add shadow to logo for better readability
+                ctx.save();
+                ctx.shadowColor = "rgba(0,0,0,0.5)";
+                ctx.shadowBlur = 15;
+                ctx.shadowOffsetX = 0;
+                ctx.shadowOffsetY = 5;
+                
+                ctx.drawImage(logoImage, logoX - w/2, logoY - h/2, w, h);
+                ctx.restore();
+            } else {
+                // Placeholder text if no logo
+                ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+                ctx.font = "italic 20px Roboto";
+                ctx.textAlign = "center";
+                ctx.fillText("Sube tu logo para visualizarlo aquí", canvas.width/2, canvas.height/2);
+            }
+        }
+
+        // --- Background Generators ---
+
+        function drawServerBackground() {
+            // Dark Tech Blue Gradient
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#0f172a'); // Slate 900
+            gradient.addColorStop(1, '#1e3a8a'); // Blue 900
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Perspective Grid
+            ctx.strokeStyle = 'rgba(59, 130, 246, 0.2)'; // Blue 500 low opacity
+            ctx.lineWidth = 1;
+            
+            // Floor grid
+            for(let i=0; i<canvas.width; i+=40) {
+                ctx.beginPath();
+                ctx.moveTo(i, canvas.height/2);
+                ctx.lineTo(i - (i - canvas.width/2)*2, canvas.height);
+                ctx.stroke();
+            }
+
+            // Server Racks (Abstract Rectangles)
+            for (let i = 0; i < 20; i++) {
+                const x = i * 85;
+                const width = 60;
+                const height = 250;
+                const y = (canvas.height - height) / 2;
+                
+                // Rack body
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+                ctx.fillRect(x, 50, width, 300);
+                
+                // Rack Lights (Random blinking effect simulation static)
+                for(let j=0; j<10; j++) {
+                    ctx.fillStyle = Math.random() > 0.5 ? '#10b981' : '#3b82f6'; // Emerald or Blue
+                    const ly = 60 + j * 25;
+                    ctx.beginPath();
+                    ctx.arc(x + 10, ly, 2, 0, Math.PI*2);
+                    ctx.fill();
+                    
+                    ctx.fillStyle = Math.random() > 0.7 ? '#ef4444' : '#10b981'; // Red or Emerald
+                    ctx.beginPath();
+                    ctx.arc(x + 20, ly, 2, 0, Math.PI*2);
+                    ctx.fill();
+                }
+            }
+            
+            // Overlay Vignette
+            const vignette = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 300, canvas.width/2, canvas.height/2, 900);
+            vignette.addColorStop(0, 'rgba(0,0,0,0)');
+            vignette.addColorStop(1, 'rgba(0,0,0,0.6)');
+            ctx.fillStyle = vignette;
+            ctx.fillRect(0,0,canvas.width, canvas.height);
+        }
+
+        function drawNetworkBackground() {
+            // Dark Background
+            ctx.fillStyle = '#111827';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = '#4f46e5'; // Indigo
+            ctx.lineWidth = 1;
+            ctx.fillStyle = '#818cf8';
+
+            // Draw random nodes and connections
+            // Use a seeded-like approach for consistency (simple modulation)
+            const nodes = [];
+            for(let i=0; i<50; i++) {
+                nodes.push({
+                    x: (Math.sin(i * 132) * 0.5 + 0.5) * canvas.width,
+                    y: (Math.cos(i * 45) * 0.5 + 0.5) * canvas.height
+                });
+            }
+
+            // Draw Lines
+            ctx.globalAlpha = 0.2;
+            for(let i=0; i<nodes.length; i++) {
+                for(let j=i+1; j<nodes.length; j++) {
+                    const dist = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
+                    if(dist < 150) {
+                        ctx.beginPath();
+                        ctx.moveTo(nodes[i].x, nodes[i].y);
+                        ctx.lineTo(nodes[j].x, nodes[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            ctx.globalAlpha = 1.0;
+
+            // Draw Nodes
+            nodes.forEach(node => {
+                ctx.beginPath();
+                ctx.arc(node.x, node.y, 3, 0, Math.PI*2);
+                ctx.fill();
+            });
+        }
+
+        function drawUploadedBackground() {
+            // Cover fit
+            const ratio = Math.max(canvas.width / bgImage.width, canvas.height / bgImage.height);
+            const centerShift_x = (canvas.width - bgImage.width * ratio) / 2;
+            const centerShift_y = (canvas.height - bgImage.height * ratio) / 2;
+            ctx.drawImage(bgImage, 0, 0, bgImage.width, bgImage.height, centerShift_x, centerShift_y, bgImage.width * ratio, bgImage.height * ratio);
+        }
+
+        // --- Handlers ---
+
+        function setMode(mode) {
+            bgMode = mode;
+            draw();
+        }
+
+        function handleBgUpload(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    bgImage = new Image();
+                    bgImage.onload = function() {
+                        bgMode = 'image';
+                        draw();
+                    }
+                    bgImage.src = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function handleLogoUpload(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    logoImage = new Image();
+                    logoImage.onload = function() {
+                        // Reset position to center
+                        logoX = canvas.width / 2;
+                        logoY = canvas.height / 2;
+                        draw();
+                    }
+                    logoImage.src = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function downloadBanner() {
+            const link = document.createElement('a');
+            link.download = 'Header_Formulario_ARB.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        // --- Interaction (Drag & Drop) ---
+        
+        // Mouse events
+        canvas.addEventListener('mousedown', startDrag);
+        canvas.addEventListener('mousemove', drag);
+        canvas.addEventListener('mouseup', endDrag);
+        canvas.addEventListener('mouseleave', endDrag);
+
+        // Touch events
+        canvas.addEventListener('touchstart', (e) => startDrag(e.touches[0]));
+        canvas.addEventListener('touchmove', (e) => {
+             e.preventDefault(); // Prevent scrolling
+             drag(e.touches[0]);
+        });
+        canvas.addEventListener('touchend', endDrag);
+
+        function startDrag(e) {
+            if (!logoImage) return;
+            
+            // Get mouse pos relative to canvas
+            const rect = canvas.getBoundingClientRect();
+            // Calculate scale factor in case canvas is displayed smaller via CSS
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+
+            const mx = (e.clientX - rect.left) * scaleX;
+            const my = (e.clientY - rect.top) * scaleY;
+
+            // Simple hit detection (box)
+            const s = parseFloat(document.getElementById('scaleSlider').value);
+            const w = logoImage.width * s;
+            const h = logoImage.height * s;
+            
+            if (mx > logoX - w/2 && mx < logoX + w/2 && my > logoY - h/2 && my < logoY + h/2) {
+                isDragging = true;
+                startX = mx - logoX;
+                startY = my - logoY;
+            }
+        }
+
+        function drag(e) {
+            if (isDragging) {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                
+                const mx = (e.clientX - rect.left) * scaleX;
+                const my = (e.clientY - rect.top) * scaleY;
+
+                logoX = mx - startX;
+                logoY = my - startY;
+                draw();
+            }
+        }
+
+        function endDrag() {
+            isDragging = false;
+        }
+
+    </script>
+</body>
+</html> 
+

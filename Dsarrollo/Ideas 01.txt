@@ -1,0 +1,26 @@
+
+LO QUE NECESITO PARA LA COTIZACIÓN DE LA WEB
+
+Necesito una plataforma para prestar el siguiente servicio:
+1- El sitio debe almacenar las grabaciones de las capacitaciones.
+2- El sitio debe almacenar el material académico (presentaciones power point, lecturas en PDF, archivos de texto y hojas de cálculo)
+3- Se deben poder programar las capacitaciones en la plataforma de Teams.
+4- Los participantes que asistieron a las capacitaciones, deben poder acceder a la grabación y al material de las mismas.
+Las capacitaciones tienen diferentes intensidades horarias, especificaciones y modalidad que debe ser virtual o mixta.
+Yo debo poder administrar toda la plataforma y de ser el caso, poder editar algo del material o de los ingresos al material.
+Las personas tendrán un acceso al material y a las clases, por hasta dos años renovables.
+
+1- Cliente: La División de Extensión y Proyección Social de la Universidad Militar Nueva Granada de Bogotá
+2- Proyecto o solicitud: una plataforma para prestar el siguiente servicio:
+2.1- El sitio debe almacenar las grabaciones de las capacitaciones. 
+2.2- El sitio debe almacenar el material académico (presentaciones power point, lecturas en PDF, archivos de texto y hojas de cálculo) 
+2.3- Se deben poder programar las capacitaciones en la plataforma de Teams. 
+2.4- Los participantes que asistieron a las capacitaciones, deben poder acceder a la grabación y al material de las mismas. 
+Las capacitaciones tienen diferentes intensidades horarias, especificaciones y modalidad que debe ser virtual o mixta. 
+3- Lugar: Bogotá, Colombia, Sede de la Universidad. (Aunque creería que por ser un servicio, yo lo puedo prestar de forma remota, debido a que es un Hosting, según entiendo el tipo de servicio a prestar) 
+4- Una plataforma virtual, pero que tenga ingreso a muchas personas de forma virtual también. 
+5- Acceso web desde computador o celular. 
+6- No me dieron presupuesto, yo trataría de hacerlo en una web económica y optener buena ganancia, debido a que la mayor parte del trabajo debe ser mano de obra mía como ingeniero de soporte de forma remota. 
+7- Si. Por favor, que se pueda escalar a medida de que crezca la cantidad de personas que lo accesan. 
+8- Si, lo estoy presentando a nombre de ARB Sistemas Productivos SAS. 
+9- Debo enviar la cotización mañana lunes 7/07/2025  y tratar de cerrar el negocio antes del 15, porque tengo un viaje planeado. 

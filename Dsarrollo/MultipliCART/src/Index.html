@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MultipliCART 🏎️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">   
+</head> 
+
+
+
+
+<body>
+    <div class="background-pattern"></div>
+    <div class="container">
+        <div class="header">
+            <h1>🏎️ MultipliCART 🐱</h1>
+            <p class="subtitle">¡Aprende las tablas de multiplicar de forma divertida!</p>
+        </div>
+
+        <!-- Pantalla de configuración -->
+        <div class="setup-screen" id="setupScreen">
+            <h2>🎮 Configurar Juego</h2>
+            <label for="numPlayers">¿Cuántas personas van a jugar?</label>
+            <input type="number" id="numPlayers" min="1" max="3" value="1">
+            <button onclick="askNames()">Continuar</button>
+            
+            <div class="name-inputs" id="nameInputs"></div>
+            <button id="startGameBtn" class="hidden" onclick="startGame()">🏁 ¡Iniciar Juego!</button>
+        </div>
+
+        <!-- Pantalla de juego -->
+        <div class="game-screen" id="gameScreen">
+	    <div class="scoreboard" id="scoreboard">
+  		<div class="sb-item"><strong>Turno:</strong> <span id="sbTurn">-</span></div>
+  		<div class="sb-item"><strong>Tiempo:</strong> <span id="sbTime">60s</span></div>
+  		<div class="sb-item"><strong>Líder:</strong> <span id="sbLeader">-</span></div>
+	    </div>
+            <div class="game-board" id="gameBoard"></div>
+        </div>
+
+        <!-- Pantalla de victoria -->
+        <div class="victory-screen" id="victoryScreen">
+            <div class="victory-content">
+                <h2 class="victory-title">🏆 ¡Juego Terminado! 🏆</h2>
+                <div class="final-stats" id="finalStats"></div>
+                <button onclick="location.reload()">Jugar de nuevo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let players = [];
+        let currentPlayerIndex = 0;
+        let timerInterval = null;
+        let currentTime = 40;
+        let audioContext = null;
+
+        // Inicializar audio context
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // Sonidos usando Web Audio API
+        function playSound(type) {
+            initAudio();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            if (type === 'correct') {
+                oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1);
+                oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2);
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } else if (type === 'incorrect') {
+                oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(100, audioContext.currentTime + 0.2);
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.4);
+            } else if (type === 'levelup') {
+                for (let i = 0; i < 5; i++) {
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioContext.destination);
+                    osc.frequency.setValueAtTime(440 + (i * 100), audioContext.currentTime + (i * 0.1));
+                    gain.gain.setValueAtTime(0.2, audioContext.currentTime + (i * 0.1));
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + (i * 0.1) + 0.3);
+                    osc.start(audioContext.currentTime + (i * 0.1));
+                    osc.stop(audioContext.currentTime + (i * 0.1) + 0.3);
+                }
+            }
+        }
+
+        // Pedir nombres de jugadores
+        function askNames() {
+            const numPlayers = parseInt(document.getElementById('numPlayers').value);
+            if (numPlayers < 1 || numPlayers > 5) {
+                alert('Por favor, elige entre 1 y 5 jugadores');
+                return;
+            }
+            
+            const nameInputs = document.getElementById('nameInputs');
+            nameInputs.innerHTML = '<h3 style="margin-top: 20px;">Nombres de los jugadores:</h3>';
+            
+            for (let i = 0; i < numPlayers; i++) {
+                const group = document.createElement('div');
+                group.className = 'name-input-group';
+                group.innerHTML = `
+                    <label>Jugador ${i + 1}:</label>
+                    <input type="text" id="playerName${i}" placeholder="Escribe tu nombre" required>
+                `;
+                nameInputs.appendChild(group);
+            }
+            
+            document.getElementById('startGameBtn').classList.remove('hidden');
+        }
+
+        // Iniciar el juego
+        function startGame() {
+            const numPlayers = parseInt(document.getElementById('numPlayers').value);
+            players = [];
+            
+            for (let i = 0; i < numPlayers; i++) {
+                const name = document.getElementById(`playerName${i}`).value.trim() || `Jugador ${i + 1}`;
+                players.push({
+                    name: name,
+                    level: 1,
+                    correctAnswers: 0,
+                    errors: 0,
+                    currentQuestion: null,
+                    currentAnswer: null,
+                    totalCorrect: 0
+                });
+            }
+            
+            document.getElementById('setupScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            
+            createGameBoard();
+            startTurn();
+        }
+
+        // Crear el tablero de juego
+        function createGameBoard() {
+            const gameBoard = document.getElementById('gameBoard');
+            gameBoard.className = `game-board players-${players.length}`;
+            gameBoard.innerHTML = '';
+            
+            players.forEach((player, index) => {
+                const card = document.createElement('div');
+                card.className = 'player-card';
+                card.id = `player-${index}`;
+                card.innerHTML = `
+                    <div class="player-name">${player.name}</div>
+                    <div class="question-display" id="question-${index}">¡Espera tu turno! 🎮</div>
+                    <input type="number" class="answer-input" id="answer-${index}" placeholder="?" disabled>
+                    <button class="submit-btn" id="submit-${index}" onclick="checkAnswer(${index})" disabled>Responder ✓</button>
+                    <div class="timer-container">
+                        <div class="timer-bar" id="timer-${index}">60s</div>
+                    </div>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <div class="stat-label">Nivel</div>
+                            <div class="stat-value" id="level-${index}">1</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Aciertos</div>
+                            <div class="stat-value" id="correct-${index}">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Errores</div>
+                            <div class="stat-value" id="errors-${index}">0</div>
+                        </div>
+                    </div>
+                    <div class="cat-container">
+                        <img class="cat-image" id="cat-${index}" src="img/gato0.png" alt="Gatito">
+                    </div>
+                `;
+                gameBoard.appendChild(card);
+            });
+        }
+
+        // Obtener tablas según el nivel
+        function getTablesForLevel(level) {
+            const tables = {
+                1: [2],
+                2: [3],
+                3: [4],
+                4: [2, 3, 4],
+                5: [5],
+                6: [6],
+                7: [2, 3, 4, 5, 6],
+                8: [7],
+                9: [8],
+                10: [6, 7, 8],
+                11: [9],
+                12: [2, 3, 4, 5, 6, 7, 8, 9]
+            };
+            return tables[level] || [2];
+        }
+
+        // Generar pregunta
+        function generateQuestion(player) {
+            const tables = getTablesForLevel(player.level);
+            const table = tables[Math.floor(Math.random() * tables.length)];
+            const multiplier = Math.floor(Math.random() * 9) + 1;
+            
+            player.currentQuestion = {
+                a: table,
+                b: multiplier,
+                answer: table * multiplier
+            };
+            
+            return `${table} × ${multiplier} = ?`;
+        }
+
+        // Iniciar turno
+        function startTurn() {
+            // Desactivar todos los jugadores
+            players.forEach((p, i) => {
+                document.getElementById(`player-${i}`).classList.remove('active');
+                document.getElementById(`player-${i}`).classList.add('inactive');
+                document.getElementById(`answer-${i}`).disabled = true;
+                document.getElementById(`submit-${i}`).disabled = true;
+            });
+            
+            // Activar jugador actual
+            const currentPlayer = players[currentPlayerIndex];
+            document.getElementById(`player-${currentPlayerIndex}`).classList.add('active');
+            document.getElementById(`player-${currentPlayerIndex}`).classList.remove('inactive');
+            
+            // Generar pregunta
+            const questionText = generateQuestion(currentPlayer);
+            const questionEl = document.getElementById(`question-${currentPlayerIndex}`);
+            questionEl.textContent = questionText;
+            questionEl.className = 'question-display';
+            
+            // Habilitar input
+            const answerInput = document.getElementById(`answer-${currentPlayerIndex}`);
+            answerInput.disabled = false;
+            answerInput.value = '';
+            answerInput.focus();
+            
+            document.getElementById(`submit-${currentPlayerIndex}`).disabled = false;
+            
+            // Permitir Enter para enviar respuesta
+            answerInput.onkeypress = function(e) {
+                if (e.key === 'Enter') {
+                    checkAnswer(currentPlayerIndex);
+                }
+            };
+            
+            // Iniciar temporizador
+            startTimer();
+        }
+
+        // Temporizador
+        function startTimer() {
+            currentTime = 40;
+            const timerBar = document.getElementById(`timer-${currentPlayerIndex}`);
+            
+            if (timerInterval) clearInterval(timerInterval);
+            
+            timerInterval = setInterval(() => {
+                currentTime--;
+                const percentage = (currentTime / 40) * 100;
+                timerBar.style.width = percentage + '%';
+                timerBar.textContent = currentTime + 's';
+                
+                if (currentTime > 10) {
+                    timerBar.className = 'timer-bar';
+                } else if (currentTime > 5) {
+                    timerBar.className = 'timer-bar warning';
+                } else {
+                    timerBar.className = 'timer-bar danger';
+                }
+                
+                if (currentTime <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+
+        // Manejar timeout
+        function handleTimeout() {
+            const currentPlayer = players[currentPlayerIndex];
+            currentPlayer.errors++;
+            
+            const questionEl = document.getElementById(`question-${currentPlayerIndex}`);
+            questionEl.textContent = `Tiempo agotado! Era ${currentPlayer.currentQuestion.answer}`;
+            questionEl.className = 'question-display timeout';
+            
+            document.getElementById(`answer-${currentPlayerIndex}`).disabled = true;
+            document.getElementById(`submit-${currentPlayerIndex}`).disabled = true;
+            
+            updateStats(currentPlayerIndex);
+            updateCatImage(currentPlayerIndex);
+            playSound('incorrect');
+            
+            setTimeout(() => {
+                nextPlayer();
+            }, 2000);
+        }
+
+        // Verificar respuesta
+        function checkAnswer(index) {
+            if (timerInterval) clearInterval(timerInterval);
+            
+            const currentPlayer = players[index];
+            const userAnswer = parseInt(document.getElementById(`answer-${index}`).value);
+            const correctAnswer = currentPlayer.currentQuestion.answer;
+            const questionEl = document.getElementById(`question-${index}`);
+            
+            if (userAnswer === correctAnswer) {
+                // Respuesta correcta
+                currentPlayer.correctAnswers++;
+                currentPlayer.totalCorrect++;
+                questionEl.textContent = `¡Correcto! ${currentPlayer.currentQuestion.a} × ${currentPlayer.currentQuestion.b} = ${correctAnswer} ✓`;
+                questionEl.className = 'question-display correct';
+                playSound('correct');
+                showConfetti();
+                
+                // Verificar subida de nivel
+                if (currentPlayer.correctAnswers >= 8) {
+                    currentPlayer.correctAnswers = 0;
+                    if (currentPlayer.level < 12) {
+                        currentPlayer.level++;
+                        playSound('levelup');
+                        setTimeout(() => {
+                            alert(`¡${currentPlayer.name} subió al nivel ${currentPlayer.level}! 🎉`);
+                        }, 500);
+                    } else {
+                        // Ganó el juego
+                        setTimeout(() => {
+                            showVictory(index);
+                        }, 1000);
+                        return;
+                    }
+                }
+                
+            } else {
+                // Respuesta incorrecta
+                currentPlayer.errors++;
+                questionEl.textContent = `Incorrecto. ${currentPlayer.currentQuestion.a} × ${currentPlayer.currentQuestion.b} = ${correctAnswer}`;
+                questionEl.className = 'question-display incorrect';
+                playSound('incorrect');
+                updateCatImage(index);
+            }
+            
+            document.getElementById(`answer-${index}`).disabled = true;
+            document.getElementById(`submit-${index}`).disabled = true;
+            
+            updateStats(index);
+            
+            // Verificar si perdió (6 errores)
+            if (currentPlayer.errors >= 6) {
+                setTimeout(() => {
+                    alert(`${currentPlayer.name} ha perdido. El gatito completó su dibujo 😢`);
+                    showVictory(-1);
+                }, 1000);
+                return;
+            }
+            
+            setTimeout(() => {
+                nextPlayer();
+            }, 2000);
+        }
+
+        // Siguiente jugador
+        function nextPlayer() {
+            currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
+            startTurn();
+        }
+
+        // Actualizar estadísticas
+        function updateStats(index) {
+            const player = players[index];
+            document.getElementById(`level-${index}`).textContent = player.level;
+            document.getElementById(`correct-${index}`).textContent = player.totalCorrect;
+            document.getElementById(`errors-${index}`).textContent = player.errors;
+        }
+
+        // Actualizar imagen del gato
+        function updateCatImage(index) {
+            const player = players[index];
+            const catImage = document.getElementById(`cat-${index}`);
+            const errorCount = Math.min(player.errors, 6);
+            catImage.src = `img/gato0${errorCount}.png`;
+        }
+
+        // Mostrar confeti
+        function showConfetti() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#6c5ce7', '#a29bfe'];
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * window.innerWidth + 'px';
+                    confetti.style.top = '-10px';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 2000);
+                }, i * 30);
+            }
+        }
+
+        // Mostrar pantalla de victoria
+        function showVictory(winnerIndex) {
+            if (timerInterval) clearInterval(timerInterval);
+            
+            const victoryScreen = document.getElementById('victoryScreen');
+            const finalStats = document.getElementById('finalStats');
+            
+            let statsHTML = '<h3>Estadísticas Finales:</h3>';
+            players.forEach((player, index) => {
+                statsHTML += `
+                    <div style="margin: 15px 0; padding: 15px; background: white; border-radius: 10px;">
+                        <strong>${player.name}</strong> ${winnerIndex === index ? '🏆' : ''}<br>
+                        Nivel alcanzado: ${player.level}<br>
+                        Respuestas correctas: ${player.totalCorrect}<br>
+                        Errores: ${player.errors}
+                    </div>
+                `;
+            });
+            
+            finalStats.innerHTML = statsHTML;
+            victoryScreen.style.display = 'flex';
+            showConfetti();
+        }
+    </script> 
+<script src="script.js"></script>
+</body>
+</html>
